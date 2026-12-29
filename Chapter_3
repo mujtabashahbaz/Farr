@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farr's Physics for Medical Imaging — Chapter 3 True/False Quiz</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-card: #1e293b;
+      --bg-element: #334155;
+      --bg-hover: #475569;
+      --border-color: #334155;
+      --accent-blue: #38bdf8;
+      --accent-blue-glow: rgba(56, 189, 248, 0.25);
+      --accent-green: #22c55e;
+      --accent-green-bg: rgba(34, 197, 94, 0.15);
+      --accent-red: #ef4444;
+      --accent-red-bg: rgba(239, 68, 68, 0.15);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 12px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .header-title h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      letter-spacing: -0.02em;
+    }
+
+    .header-title p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary {
+      background: var(--bg-element);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-blue);
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-card .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .stat-card.correct .value { color: var(--accent-green); }
+    .stat-card.incorrect .value { color: var(--accent-red); }
+    .stat-card.accuracy .value { color: var(--accent-blue); }
+
+    /* Progress Bar */
+    .progress-container {
+      background: var(--bg-element);
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Main Quiz Card */
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+
+    .question-badge {
+      background: var(--bg-element);
+      color: var(--accent-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      border: 1px solid var(--accent-blue-glow);
+    }
+
+    .category-tag {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* Option Buttons */
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 550px) {
+      .answers-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-answer {
+      background: var(--bg-element);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-answer:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 15px var(--accent-blue-glow);
+      transform: translateY(-2px);
+    }
+
+    .btn-answer.true-btn:hover:not(:disabled) { border-color: var(--accent-green); }
+    .btn-answer.false-btn:hover:not(:disabled) { border-color: var(--accent-red); }
+
+    .btn-answer:disabled {
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    .btn-answer.selected-correct {
+      background: var(--accent-green-bg) !important;
+      border-color: var(--accent-green) !important;
+      color: var(--accent-green) !important;
+    }
+
+    .btn-answer.selected-incorrect {
+      background: var(--accent-red-bg) !important;
+      border-color: var(--accent-red) !important;
+      color: var(--accent-red) !important;
+    }
+
+    .btn-answer.reveal-correct {
+      border-color: var(--accent-green) !important;
+      color: var(--accent-green) !important;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      background: var(--bg-element);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      border-left: 4px solid var(--accent-blue);
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .feedback-box.correct {
+      border-left-color: var(--accent-green);
+      background: var(--accent-green-bg);
+    }
+
+    .feedback-box.incorrect {
+      border-left-color: var(--accent-red);
+      background: var(--accent-red-bg);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feedback-title.correct { color: var(--accent-green); }
+    .feedback-title.incorrect { color: var(--accent-red); }
+
+    .feedback-desc {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .feedback-source {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
+    /* Controls Bar */
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-nav {
+      background: var(--accent-blue);
+      color: #0f172a;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-nav:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .btn-nav:disabled {
+      background: var(--bg-element);
+      color: var(--text-dim);
+      cursor: not-allowed;
+    }
+
+    /* Question Navigation Grid */
+    .nav-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .nav-panel-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .q-grid-btn {
+      aspect-ratio: 1;
+      background: var(--bg-element);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q-grid-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--text-main);
+    }
+
+    .q-grid-btn.current {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue-glow);
+      color: var(--accent-blue);
+    }
+
+    .q-grid-btn.correct {
+      background: var(--accent-green-bg);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .q-grid-btn.incorrect {
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    /* Results Screen */
+    .results-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .results-score-badge {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: var(--bg-element);
+      border: 4px solid var(--accent-blue);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .results-score-badge .score-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+    }
+
+    .results-score-badge .score-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Shortcuts Footer */
+    .shortcuts-footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 1rem;
+    }
+
+    .key-badge {
+      background: var(--bg-element);
+      border: 1px solid var(--border-color);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="header-title">
+        <h1>Farr's Physics for Medical Imaging</h1>
+        <p>Chapter 3: X-Ray Imaging (True / False Interactive Quiz)</p>
+      </div>
+      <div class="header-controls">
+        <button class="btn-secondary" id="btn-restart" title="Keyboard Shortcut: R">Restart Quiz (R)</button>
+      </div>
+    </header>
+
+    <!-- Scoreboard -->
+    <div class="scoreboard">
+      <div class="stat-card">
+        <span class="label">Attempted</span>
+        <span class="value" id="stat-attempted">0 / 0</span>
+      </div>
+      <div class="stat-card correct">
+        <span class="label">Correct</span>
+        <span class="value" id="stat-correct">0</span>
+      </div>
+      <div class="stat-card incorrect">
+        <span class="label">Incorrect</span>
+        <span class="value" id="stat-incorrect">0</span>
+      </div>
+      <div class="stat-card accuracy">
+        <span class="label">Accuracy</span>
+        <span class="value" id="stat-accuracy">0%</span>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Quiz Card -->
+    <main class="quiz-card" id="quiz-card">
+      <div class="question-header">
+        <span class="question-badge" id="question-badge">Question 1 of 16</span>
+        <span class="category-tag" id="category-tag">X-Ray Tube Electronics</span>
+      </div>
+
+      <div class="question-text" id="question-text">
+        Loading question...
+      </div>
+
+      <div class="answers-grid">
+        <button class="btn-answer true-btn" id="btn-true" onclick="submitAnswer(true)">
+          TRUE <span style="font-size: 0.8rem; font-weight: normal; opacity: 0.7;">(Key: T)</span>
+        </button>
+        <button class="btn-answer false-btn" id="btn-false" onclick="submitAnswer(false)">
+          FALSE <span style="font-size: 0.8rem; font-weight: normal; opacity: 0.7;">(Key: F)</span>
+        </button>
+      </div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div class="feedback-desc" id="feedback-desc"></div>
+        <div class="feedback-source" id="feedback-source"></div>
+      </div>
+
+      <div class="nav-controls">
+        <button class="btn-secondary" id="btn-prev" onclick="navigate(-1)">← Previous (P)</button>
+        <button class="btn-nav" id="btn-next" onclick="navigate(1)">Next Question (N) →</button>
+      </div>
+    </main>
+
+    <!-- Results Screen -->
+    <section class="results-card" id="results-card">
+      <h2>Quiz Completed!</h2>
+      <div class="results-score-badge">
+        <span class="score-num" id="results-accuracy">0%</span>
+        <span class="score-label">Final Accuracy</span>
+      </div>
+      <p id="results-summary">You answered 0 out of 16 questions correctly.</p>
+
+      <div class="results-actions">
+        <button class="btn-secondary" id="btn-review-incorrect" onclick="reviewIncorrect()">Review Incorrect Answers</button>
+        <button class="btn-nav" onclick="restartQuiz()">Restart Quiz</button>
+      </div>
+    </section>
+
+    <!-- Question Grid Navigation -->
+    <nav class="nav-panel">
+      <div class="nav-panel-title">Question Navigator</div>
+      <div class="question-grid" id="question-grid"></div>
+    </nav>
+
+    <!-- Shortcuts Footer -->
+    <footer class="shortcuts-footer">
+      Keyboard Shortcuts: <span class="key-badge">T</span> True | <span class="key-badge">F</span> False | <span class="key-badge">→ / N</span> Next | <span class="key-badge">← / P</span> Prev | <span class="key-badge">Enter</span> Continue | <span class="key-badge">R</span> Restart
+    </footer>
+  </div>
+
+  <script>
+    // Chapter 3 True/False Quiz Questions directly grounded in Farr's Physics for Medical Imaging
+    const quizData = [
+      {
+        id: 1,
+        category: "Cathode & Thermionic Emission",
+        question: "In the X-ray tube cathode, thermionic emission requires heating the tungsten filament to temperatures exceeding 2,200 °C.",
+        correctAnswer: true,
+        explanation: "TRUE. Tungsten has a high melting point (3,422 °C), allowing it to be heated to >2,200 °C to enable thermionic emission, where free electrons absorb sufficient kinetic energy to escape the wire surface.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 41"
+      },
+      {
+        id: 2,
+        category: "Focusing Cup",
+        question: "The focusing cup in the cathode assembly is positively charged to attract electrons towards the anode target.",
+        correctAnswer: false,
+        explanation: "FALSE. The focusing cup is negatively charged to minimize electron spread and converge the electron stream onto a limited focal area on the target anode.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 41"
+      },
+      {
+        id: 3,
+        category: "Anode Target Alloy",
+        question: "Rhenium is added to the tungsten target surface primarily to increase the electrical conductivity of the anode.",
+        correctAnswer: false,
+        explanation: "FALSE. Rhenium is alloyed with tungsten to increase target ductility and prevent surface cracking caused by intense, repeated thermal stress.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 42"
+      },
+      {
+        id: 4,
+        category: "Line Focus Principle",
+        question: "Under the Line Focus Principle, the actual focal spot is larger than the effective focal spot.",
+        correctAnswer: true,
+        explanation: "TRUE. Angling the target allows heat to be distributed over a larger actual focal spot (maintaining tube rating) while projecting a smaller effective focal spot exiting the tube (maximizing spatial resolution).",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 42"
+      },
+      {
+        id: 5,
+        category: "Anode Angle Effects",
+        question: "Decreasing the anode target angle produces a smaller effective focal spot but reduces the maximum useful beam field size.",
+        correctAnswer: true,
+        explanation: "TRUE. A steeper (smaller) target angle yields a narrower effective focal spot for sharper images, but restricts the maximum angular width of the useful X-ray field.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 42-43"
+      },
+      {
+        id: 6,
+        category: "Tube Heat Rating",
+        question: "The tube heat rating increases with longer exposure times and reduced anode rotation speed.",
+        correctAnswer: false,
+        explanation: "FALSE. Heat rating decreases with longer exposure times, higher kV, and reduced rotation speed, because heat accumulates faster than it can be dissipated across the target track.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 43"
+      },
+      {
+        id: 7,
+        category: "Anode Heel Effect",
+        question: "The Anode Heel Effect causes X-ray beam intensity to be higher on the anode side of the field compared to the cathode side.",
+        correctAnswer: false,
+        explanation: "FALSE. Beam intensity decreases towards the anode side because photons exiting near the anode edge pass through more target material and suffer greater self-attenuation.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 43"
+      },
+      {
+        id: 8,
+        category: "Geometric Unsharpness",
+        question: "Geometric unsharpness (Ug) is reduced by increasing the focal spot size or decreasing the focus-detector distance.",
+        correctAnswer: false,
+        explanation: "FALSE. Geometric unsharpness (Ug = f · h / (F - h)) is reduced by decreasing focal spot size (f), decreasing object-detector distance (h), or increasing focus-detector distance (F).",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 54"
+      },
+      {
+        id: 9,
+        category: "Scatter Rejection & Air Gap",
+        question: "Using an air gap technique reduces scattered radiation reaching the detector, but results in image magnification.",
+        correctAnswer: true,
+        explanation: "TRUE. Moving the detector away from the patient allows scattered photons to diverge away from the active detector area, but increases geometric magnification.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 44"
+      },
+      {
+        id: 10,
+        category: "Dual-Energy Radiography",
+        question: "Dual-exposure dual-energy radiography uses sequential exposures at 60 kV and 120 kV to generate tissue-selective soft tissue and bone images.",
+        correctAnswer: true,
+        explanation: "TRUE. Dual-exposure techniques acquire images at two energy spectra (60 kV and 120 kV) separated by ~200 ms, allowing weighted subtraction into soft tissue-selective and bone-selective images.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 54-55"
+      },
+      {
+        id: 11,
+        category: "Mammography Target & Filtering",
+        question: "In mammography, a Rhenium target with a Molybdenum filter is commonly used to produce high-energy photons for dense breasts.",
+        correctAnswer: false,
+        explanation: "FALSE. A Rhenium/Molybdenum combination is NOT used because a Molybdenum filter (K-edge ~20 keV) would heavily attenuate the characteristic X-rays of Rhodium/Rhenium.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 56-57"
+      },
+      {
+        id: 12,
+        category: "Mammography Spectra",
+        question: "Molybdenum targets in mammography generate characteristic X-ray peaks at 17.4 keV and 19.6 keV.",
+        correctAnswer: true,
+        explanation: "TRUE. Molybdenum targets produce characteristic K-shell photons at 17.4 keV and 19.6 keV, which match the optimal contrast window for standard breast imaging.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 56"
+      },
+      {
+        id: 13,
+        category: "Breast Compression",
+        question: "Compressing the breast during mammography increases required radiation dose and increases geometric unsharpness.",
+        correctAnswer: false,
+        explanation: "FALSE. Compression equalizes tissue thickness, which reduces required radiation dose, reduces scatter, and decreases geometric and motion unsharpness.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 55"
+      },
+      {
+        id: 14,
+        category: "Fluoroscopy Detectors",
+        question: "Flat panel detectors (FPDs) have largely replaced traditional image intensifiers in modern fluoroscopy systems since their introduction around 2000.",
+        correctAnswer: true,
+        explanation: "TRUE. Flat panel detectors offer higher dynamic range, less geometric distortion, and a compact design compared to 1950s vacuum image intensifiers.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 59, 63"
+      },
+      {
+        id: 15,
+        category: "Automatic Brightness Control",
+        question: "Automatic Brightness Control Curve B holds tube kilovoltage constant at 60–65 kV to optimize contrast during iodine contrast imaging.",
+        correctAnswer: true,
+        explanation: "TRUE. Curve B maintains 60–65 kV near the K-edge of iodine for maximum photoelectric absorption, increasing mA up to ~6.5 mA for thicker anatomy.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 64"
+      },
+      {
+        id: 16,
+        category: "Pulsed Fluoroscopy",
+        question: "Pulsed fluoroscopy reduces patient dose by rapidly pulsing the X-ray generator on and off instead of maintaining a continuous beam.",
+        correctAnswer: true,
+        explanation: "TRUE. Pulsed fluoroscopy delivers short X-ray pulses (e.g. 15 or 7.5 pulses/s) rather than continuous radiation, significantly reducing overall dose rate.",
+        source: "Farr's Physics for Medical Imaging, 3rd Ed., Chapter 3, p. 64-65"
+      }
+    ];
+
+    // App State
+    let state = {
+      currentIndex: 0,
+      answers: {}, // { questionId: { selected: boolean, isCorrect: boolean } }
+      incorrectFilter: false
+    };
+
+    const STORAGE_KEY = 'farr_ch3_tf_quiz_state_v1';
+
+    // Elements
+    const elQuestionBadge = document.getElementById('question-badge');
+    const elCategoryTag = document.getElementById('category-tag');
+    const elQuestionText = document.getElementById('question-text');
+    const elBtnTrue = document.getElementById('btn-true');
+    const elBtnFalse = document.getElementById('btn-false');
+    const elFeedbackBox = document.getElementById('feedback-box');
+    const elFeedbackTitle = document.getElementById('feedback-title');
+    const elFeedbackDesc = document.getElementById('feedback-desc');
+    const elFeedbackSource = document.getElementById('feedback-source');
+    const elBtnPrev = document.getElementById('btn-prev');
+    const elBtnNext = document.getElementById('btn-next');
+    const elProgressFill = document.getElementById('progress-fill');
+    const elStatAttempted = document.getElementById('stat-attempted');
+    const elStatCorrect = document.getElementById('stat-correct');
+    const elStatIncorrect = document.getElementById('stat-incorrect');
+    const elStatAccuracy = document.getElementById('stat-accuracy');
+    const elQuestionGrid = document.getElementById('question-grid');
+    const elQuizCard = document.getElementById('quiz-card');
+    const elResultsCard = document.getElementById('results-card');
+    const elResultsAccuracy = document.getElementById('results-accuracy');
+    const elResultsSummary = document.getElementById('results-summary');
+
+    // Initialization
+    function init() {
+      loadState();
+      renderQuestionGrid();
+      renderCurrentQuestion();
+      updateScoreboard();
+      setupKeyboardShortcuts();
+
+      document.getElementById('btn-restart').addEventListener('click', restartQuiz);
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+        } catch (e) {
+          console.error("Failed to parse saved state", e);
+        }
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Render Question Navigation Grid
+    function renderQuestionGrid() {
+      elQuestionGrid.innerHTML = '';
+      quizData.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'q-grid-btn';
+        btn.textContent = idx + 1;
+
+        if (idx === state.currentIndex) {
+          btn.classList.add('current');
+        }
+
+        const ans = state.answers[q.id];
+        if (ans) {
+          btn.classList.add(ans.isCorrect ? 'correct' : 'incorrect');
+        }
+
+        btn.addEventListener('click', () => {
+          state.currentIndex = idx;
+          state.incorrectFilter = false;
+          renderCurrentQuestion();
+        });
+
+        elQuestionGrid.appendChild(btn);
+      });
+    }
+
+    // Render Active Question
+    function renderCurrentQuestion() {
+      elQuizCard.style.display = 'flex';
+      elResultsCard.style.display = 'none';
+
+      const q = quizData[state.currentIndex];
+      elQuestionBadge.textContent = `Question ${state.currentIndex + 1} of ${quizData.length}`;
+      elCategoryTag.textContent = q.category;
+      elQuestionText.textContent = q.question;
+
+      const ans = state.answers[q.id];
+
+      // Reset Buttons
+      elBtnTrue.className = 'btn-answer true-btn';
+      elBtnFalse.className = 'btn-answer false-btn';
+      elBtnTrue.disabled = false;
+      elBtnFalse.disabled = false;
+      elFeedbackBox.style.display = 'none';
+
+      if (ans) {
+        // Question answered
+        elBtnTrue.disabled = true;
+        elBtnFalse.disabled = true;
+
+        if (ans.selected === true) {
+          elBtnTrue.classList.add(ans.isCorrect ? 'selected-correct' : 'selected-incorrect');
+          if (!ans.isCorrect) elBtnFalse.classList.add('reveal-correct');
+        } else {
+          elBtnFalse.classList.add(ans.isCorrect ? 'selected-correct' : 'selected-incorrect');
+          if (!ans.isCorrect) elBtnTrue.classList.add('reveal-correct');
+        }
+
+        // Show Feedback
+        elFeedbackBox.style.display = 'flex';
+        elFeedbackBox.className = `feedback-box ${ans.isCorrect ? 'correct' : 'incorrect'}`;
+        elFeedbackTitle.className = `feedback-title ${ans.isCorrect ? 'correct' : 'incorrect'}`;
+        elFeedbackTitle.textContent = ans.isCorrect ? '✓ Correct Answer' : '✗ Incorrect Answer';
+        elFeedbackDesc.textContent = q.explanation;
+        elFeedbackSource.textContent = `Source: ${q.source}`;
+      }
+
+      // Nav buttons state
+      elBtnPrev.disabled = state.currentIndex === 0;
+      elBtnNext.textContent = state.currentIndex === quizData.length - 1 ? 'Finish Quiz' : 'Next Question (N) →';
+
+      renderQuestionGrid();
+      saveState();
+    }
+
+    // Handle True / False Choice
+    function submitAnswer(choice) {
+      const q = quizData[state.currentIndex];
+      if (state.answers[q.id]) return; // Prevent double answer
+
+      const isCorrect = choice === q.correctAnswer;
+      state.answers[q.id] = { selected: choice, isCorrect: isCorrect };
+
+      updateScoreboard();
+      renderCurrentQuestion();
+
+      // Check if all answered
+      if (Object.keys(state.answers).length === quizData.length) {
+        setTimeout(showResults, 1200);
+      }
+    }
+
+    // Scoreboard Update
+    function updateScoreboard() {
+      const attempted = Object.keys(state.answers).length;
+      let correct = 0;
+      let incorrect = 0;
+
+      Object.values(state.answers).forEach(a => {
+        if (a.isCorrect) correct++;
+        else incorrect++;
+      });
+
+      const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : 0;
+
+      elStatAttempted.textContent = `${attempted} / ${quizData.length}`;
+      elStatCorrect.textContent = correct;
+      elStatIncorrect.textContent = incorrect;
+      elStatAccuracy.textContent = `${accuracy}%`;
+
+      elProgressFill.style.width = `${(attempted / quizData.length) * 100}%`;
+    }
+
+    // Navigation
+    function navigate(direction) {
+      if (direction === 1) {
+        if (state.incorrectFilter) {
+          findNextIncorrect();
+        } else if (state.currentIndex < quizData.length - 1) {
+          state.currentIndex++;
+          renderCurrentQuestion();
+        } else {
+          showResults();
+        }
+      } else if (direction === -1 && state.currentIndex > 0) {
+        state.currentIndex--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function findNextIncorrect() {
+      for (let i = state.currentIndex + 1; i < quizData.length; i++) {
+        const q = quizData[i];
+        if (state.answers[q.id] && !state.answers[q.id].isCorrect) {
+          state.currentIndex = i;
+          renderCurrentQuestion();
+          return;
+        }
+      }
+      // If none found forward, loop from start
+      for (let i = 0; i <= state.currentIndex; i++) {
+        const q = quizData[i];
+        if (state.answers[q.id] && !state.answers[q.id].isCorrect) {
+          state.currentIndex = i;
+          renderCurrentQuestion();
+          return;
+        }
+      }
+    }
+
+    // Show Final Results
+    function showResults() {
+      elQuizCard.style.display = 'none';
+      elResultsCard.style.display = 'flex';
+
+      const attempted = Object.keys(state.answers).length;
+      let correct = 0;
+      Object.values(state.answers).forEach(a => { if (a.isCorrect) correct++; });
+      const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : 0;
+
+      elResultsAccuracy.textContent = `${accuracy}%`;
+      elResultsSummary.textContent = `You correctly answered ${correct} out of ${quizData.length} questions (${attempted} attempted).`;
+
+      saveState();
+    }
+
+    function reviewIncorrect() {
+      const hasIncorrect = Object.values(state.answers).some(a => !a.isCorrect);
+      if (!hasIncorrect) {
+        alert("Great job! You have no incorrect answers to review.");
+        return;
+      }
+      state.incorrectFilter = true;
+      state.currentIndex = 0;
+      findNextIncorrect();
+    }
+
+    function restartQuiz() {
+      if (confirm("Are you sure you want to restart the quiz? Progress will be reset.")) {
+        state.currentIndex = 0;
+        state.answers = {};
+        state.incorrectFilter = false;
+        localStorage.removeItem(STORAGE_KEY);
+        updateScoreboard();
+        renderCurrentQuestion();
+      }
+    }
+
+    // Keyboard Shortcuts
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        // Prevent shortcuts if user is inside form inputs
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+        const key = e.key.toLowerCase();
+        const currentAnswered = !!state.answers[quizData[state.currentIndex].id];
+
+        if (key === 't') {
+          if (!currentAnswered && elQuizCard.style.display !== 'none') submitAnswer(true);
+        } else if (key === 'f') {
+          if (!currentAnswered && elQuizCard.style.display !== 'none') submitAnswer(false);
+        } else if (key === 'arrowright' || key === 'n' || key === 'enter') {
+          if (elQuizCard.style.display !== 'none') navigate(1);
+        } else if (key === 'arrowleft' || key === 'p') {
+          if (elQuizCard.style.display !== 'none') navigate(-1);
+        } else if (key === 'r') {
+          restartQuiz();
+        }
+      });
+    }
+
+    // Run on Load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
